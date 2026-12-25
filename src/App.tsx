@@ -1,6 +1,7 @@
 import type { RiskKind } from './domain/riskIntelligence';
 import { useState } from 'react';
-import { Brand, Icon, dateLabel } from './ui/components';
+import { Brand, Icon } from './ui/components';
+import { dateLabel } from './ui/format';
 import { Overview, Projects, Workforce } from './ui/portfolio';
 import { Simulator } from './ui/simulator';
 import { History, DataManagement } from './ui/data';

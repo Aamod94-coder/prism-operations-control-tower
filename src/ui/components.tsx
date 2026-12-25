@@ -17,23 +17,10 @@ export function Icon({name,size=20}:{name:string;size?:number}) {
 export function Brand() {
  return <div className="brand"><svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><path fill="#a5b4fc" d="M22 2 42 34 22 42 2 34z"/><path fill="#6366f1" d="M22 2 22 28 2 34z"/><path fill="#818cf8" d="m22 2 20 32-20-6z"/><path fill="#4338ca" d="m2 34 20-6 20 6-20 8z"/></svg><div><strong>PRISM</strong><small>Operations Control Tower</small></div></div>;
 }
-export const num=(n:number|null|undefined, digits=1)=>n == null || !Number.isFinite(n) ? 'Unavailable' : n.toLocaleString('en-US',{maximumFractionDigits:digits});
-export const money=(n:number|null|undefined)=>n == null ? 'Unavailable' : num(n,2)+' CU';
 export function Badge({children,tone='neutral'}:{children:ReactNode;tone?:string}) {return <span className={'badge '+tone}>{children}</span>;}
 export function Panel({title,subtitle,action,children}:{title:string;subtitle?:string;action?:ReactNode;children:ReactNode}) {
  return <section className="panel"><div className="panel-head"><div><h2>{title}</h2>{subtitle&&<p>{subtitle}</p>}</div>{action}</div>{children}</section>;
 }
 export function Stat({label,value,detail,tone=''}:{label:string;value:ReactNode;detail:string;tone?:string}) {
  return <div className="stat"><div className="stat-label">{label}</div><strong className={tone}>{value}</strong><small>{detail}</small></div>;
-}
-
-export const plural=(n:number,word:string)=>n+' '+word+(n===1?'':'s');
-export function dateLabel(s:string|null|undefined) {
- if(!s) return 'Unavailable';
- const d=new Date(s+'T00:00:00Z');
- return Number.isFinite(d.getTime())?d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'Unavailable';
-}
-export function timestampLabel(s:string) {
- const d=new Date(s);
- return Number.isFinite(d.getTime())?d.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'long'}):'Unavailable';
 }

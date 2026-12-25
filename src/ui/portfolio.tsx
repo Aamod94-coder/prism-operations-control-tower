@@ -3,7 +3,8 @@ import type { Portfolio } from '../domain/model';
 import { portfolioMetrics } from '../domain/calculations';
 import { recommend } from '../domain/ranking';
 import { capacityBalance, explainRisks, portfolioPriorities, type RiskKind } from '../domain/riskIntelligence';
-import { Badge, Icon, Panel, Stat, num, money, plural, dateLabel } from './components';
+import { Badge, Icon, Panel, Stat } from './components';
+import { num, money, plural, dateLabel } from './format';
 export type OpenSim=(recipient:string,donor?:string,workers?:string[])=>void;
 type Inspect=(id:string,section?:RiskKind)=>void;
 export function Risk({risks}:{risks:string[]}) {
