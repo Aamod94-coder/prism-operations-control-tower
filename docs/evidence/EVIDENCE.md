@@ -133,3 +133,13 @@ Scope covered selected persistence, validation, simulation, ranking and UI files
 - Final checks: 43 passed, 0 failed, 0 skipped. Typecheck, production build and Git whitespace checks passed.
 - Browser: isolated dev server started on port 5188. In-app browser timed out on both loopback and localhost. Browser workflows and console could not be verified. No participant storage was modified.
 - Limitations: Browser verification remains pending. No push or deployment.
+
+## OCT-010 — CI automation
+
+- Model selection: GPT-6 Luna, Medium, participant-reported. Bounded automation uses established verification commands.
+- Participant-reported acceptance following OCT-009: isolated Chrome Incognito showed the dashboard and initial metrics, automatic preview scrolling, before/after comparisons, explicit approval and optional rationale, impact summary, refresh persistence, expanded history with rationale and impacts, successful validation of three sample CSVs, preview removal after invalid replacement and invalid CSV rejection. Mobile dashboard inspected at 390 × 844. Phoenix quality guidance was correct.
+- Participant pushed through 26d9671, as reported. OCT-009 automated browser observations covered read-only navigation and preview.
+- Outstanding manual browser limitations: malformed persisted history, oversized replacements, rapid selections and full mobile interactions remain unverified. Fast Refresh resolution remains unverified.
+- Workflow uses checkout v6, setup-node v6 and upload-artifact v7 on Ubuntu with Node 24. Official action repositories were consulted. Read-only contents permission, no persisted checkout credentials, no secrets. Main pushes, PRs to main and manual dispatch trigger verification. Obsolete runs cancel.
+- Local Windows Node 24.18.0: npm.cmd run verify passed typecheck, 43 tests and build. Checked nonempty HTML and presence of JS and CSS. Git whitespace check passed.
+- Clean npm ci and Linux execution remain unverified. No local node_modules deletion. Hosted artifact upload and workflow success await a remote run.

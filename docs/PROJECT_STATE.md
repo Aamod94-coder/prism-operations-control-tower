@@ -30,3 +30,7 @@ Participant UAT informed risk-specific guidance, preview focus, decision rationa
 ## OCT-008
 
 Selected-file independent review findings remediated and automated checks passed. Isolated browser verification remains pending due to connection timeouts. Release packaging and submission remain pending.
+
+## OCT-010
+
+CI workflow and local verify script implemented. Local checks passed. GitHub-hosted clean installation and artifact upload remain unverified. Release packaging and submission remain pending.

@@ -29,3 +29,7 @@ R01, R03–R06 and R09 also use src/domain/riskIntelligence.ts, src/domain/compa
 ## OCT-008
 
 BUG-001 maps to validation.ts and persistedHistory.test.ts. BUG-002 maps to importSelection.ts, importSelection.test.ts and data.tsx. Evidence records browser limitations.
+
+## OCT-010
+
+CI verification maps to .github/workflows/ci.yml and the npm verify script. Local results are recorded in OCT-010. Hosted execution remains pending.

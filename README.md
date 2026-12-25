@@ -11,6 +11,10 @@ Use Node.js 24.18.0. Install locked dependencies with npm ci, then run npm run d
 Open Overview and select Review simulation. Inspect the Horizon to Orion transfer, discard it or confirm approval, then review the updated overview and Decision History. Reset restores the demonstration data after confirmation.
 
 ## Verification
+
+Run `npm run verify` for type checking, tests and the production build. On Windows use `npm.cmd run verify` if needed.
+
+GitHub Actions runs on pushes and pull requests to main, and on manual dispatch. It installs from the lockfile, checks types, runs tests, builds and checks production assets. Successful runs upload the dist directory for local preview for seven days. Any failed step stops the job before upload.
 - npm test
 - npm run typecheck
 - npm run build

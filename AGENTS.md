@@ -13,3 +13,7 @@ Core engine and responsive React workspace implemented. Consult docs/PROJECT_STA
 - Use verified commands only. Run relevant checks before declaring completion and report failures honestly.
 - Make meaningful commits. Update evidence and project state after major work. Never fabricate results, tool use or approvals.
 - Establish architecture boundaries in the design stage before implementation.
+
+## Continuous integration
+
+Run `npm run verify` for the combined checks. CI uses Node.js 24 and npm ci on Linux. Failed checks prevent artifact upload. Verify hosted results before claiming CI success.
