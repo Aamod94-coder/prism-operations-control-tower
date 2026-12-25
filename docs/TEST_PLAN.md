@@ -1,6 +1,6 @@
 # Planned test coverage
 
-Core tests are implemented in src/domain/*.test.ts. Browser checks remain pending. See evidence for executed results.
+Core tests are implemented in src/domain/*.test.ts. Primary browser acceptance checks were performed in OCT-006 on a separate local origin. See evidence for scope.
 
 | Case | Expected result |
 |---|---|
@@ -28,3 +28,6 @@ Core tests are implemented in src/domain/*.test.ts. Browser checks remain pendin
 
 ## Invariants
 Inputs remain unchanged during calculation. Allocations reference known workers and projects and are unique by worker. Rates and displayed metrics are finite or explicitly unavailable. Repeated calls with identical inputs produce identical results. Approval rechecks the revision and constraints.
+
+## OCT-006 regression coverage
+Risk-specific explanations cover delivery, quality, capacity and known financial exposure, including concurrent risks. Tests cover surplus, unknown and zero-baseline comparisons, optional rationale limits and historical project impact. Browser checks cover preview focus, harmful transfers, approval, persistence, history, invalid import and reset.

@@ -99,3 +99,20 @@ A subsequent test failed because risk labels and quality yield were absent. Adde
 - Verification: npm.cmd test passed 22 tests in 8 files. npm.cmd run typecheck and npm.cmd run build passed. Git whitespace checks passed.
 - Limitations: Browser checks covered the primary journey and empty import. Formal WCAG audit, multi-tab concurrency stress and exhaustive browser testing remain pending. LocalStorage writes are best effort across tabs.
 - Git: Frontend commit ad2758e; evidence update follows locally. No push or deployment.
+
+## OCT-006
+- Date: 2026-12-25, local environment date.
+- Stage: Review, Build and Test.
+- Model and effort: GPT-6 Luna, High, participant-reported.
+- Rationale: Cross-component state, conditional recommendations, accessibility and regressions.
+- Participant-reported UAT: Opened overview, identified Orion delivery risk, previewed W001 from Horizon to Orion, inspected both projects and approved. Observed approval, portfolio delay 2 to 0, at-risk projects 2 to 1, Orion capacity 16 to 24 and Horizon 24 to 16. Phoenix became priority. Inspected its quality and capacity and expanded history.
+- Participant finding: Preview results required manual scrolling. Phoenix guidance emphasized capacity despite 9% defects against a 3% target, 6 pp variance, 160 available vs 60 required units/day and zero delay.
+- Prioritization: Correct risk-specific guidance first, preserve state integrity, then improve preview discovery and approval traceability.
+- Skills: Manually applied project frontend-ui-engineering and test-driven-development instructions. Semantic details, focus movement, reduced-motion scrolling and responsive overflow treatment informed UI changes. Failing tests preceded risk explanations, comparison handling and rationale persistence. No native invocation or skill scripts used.
+- Implementation: Deterministic risk insights prioritize delivery, quality, capacity and known financial exposure. Quality guidance suggests QA investigation. Added capacity surplus, grouped project metrics, outcome comparisons, confirmation rationale and saved impact snapshots.
+- RED/GREEN: Initial risk module and comparison imports failed before implementation. Focused tests passed after implementation. A risk test initially used the action text field for a destination code; corrected the field assertion. Final suite passed 31 tests across 11 files.
+- Browser verification: Production preview on separate local origin 127.0.0.1:5174 preserved the participant workspace on other origins. Verified initial two at-risk projects, recommended transfer, preview heading focus, harmful Orion to Horizon transfer, discard and unchanged baseline, confirmation with rationale, success summary, zero projected delay, Phoenix quality guidance and detail focus, expanded history and rationale, reload persistence, empty import rejection and reset.
+- Responsive and keyboard: Inspected 390, 768 and 1440 viewport layouts. Fixed table overflow at mobile width and verified document scroll width matched client width. Tab navigation moved focus to the next project control. Browser warning/error log query returned no entries. Viewport override reset.
+- Verification: npm.cmd test 31 passed, 0 failed, 0 skipped. npm.cmd run typecheck and npm.cmd run build passed. Git whitespace checked. The final build includes minor history label and configuration summary refinements after browser inspection.
+- Limitations: No formal accessibility audit or multi-tab stress test. Financial forecasts include modeled labor only. Quality causes remain unknown. No screenshot deliverables, external deployment or push.
+- Commits: f4999b2 risk intelligence and records, a94a8a9 interface refinements. Evidence update committed separately.
