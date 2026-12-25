@@ -12,7 +12,7 @@ export function resolve(p: Portfolio, s: Scenario, outcome: 'approved'|'discarde
   if (!s.id || !['approved','discarded'].includes(outcome) || !Number.isFinite(Date.parse(at))) throw new Error('Invalid decision');
   const result = simulate(p,s.donor,s.recipient,s.workerIds);
   return {...(outcome === 'approved' ? result.proposed : p), revision:p.revision+1,
-    history:[...p.history,{scenario:{...s,workerIds:[...s.workerIds]},outcome,at}]};
+    history:[...p.history,{scenario:{...s,workerIds:[...s.workerIds]},outcome,at,impact:{beforeDelay:result.portfolioBefore.delay,afterDelay:result.portfolioAfter.delay,beforeSpend:result.portfolioBefore.spend,afterSpend:result.portfolioAfter.spend}}]};
 }
 export function reset(p: Portfolio): Portfolio { return {...seed(p.reference),revision:p.revision+1}; }
 export interface StorageAdapter { getItem(key: string): string | null; setItem(key: string, value: string): void }

@@ -1,2 +1,3 @@
 import { createRoot } from 'react-dom/client';
-createRoot(document.getElementById('root')!).render(<main>PRISM core engine</main>);
+import App from './App';
+createRoot(document.getElementById('root')!).render(<App/>);
