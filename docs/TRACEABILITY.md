@@ -18,3 +18,5 @@
 | R14 | S08 | Pending | Pending | Pending |
 | R15 | S08 | Pending | Pending | Pending |
 | R16 | S08 | Pending | Pending | Pending |
+
+Design references for R01–R16 are in ARCHITECTURE.md, DECISION_ENGINE.md and TEST_PLAN.md. Implementation and executed test evidence remain pending.

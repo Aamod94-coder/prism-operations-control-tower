@@ -9,3 +9,5 @@
 | Secret exposure | Ignore secret files, avoid credentials in code and review staged changes. |
 | Publishing unavailable | Verify account and remote access later; retain runnable local release. |
 | Weak competition evidence | Record actual actions and model selections contemporaneously; never backdate. |
+
+Design limitations include constant productivity, weekday-only calendars, heuristic worker selection and localStorage cross-tab races. Label forecasts as estimates, revalidate approvals and prioritize the runnable P0 release.
