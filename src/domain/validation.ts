@@ -1,5 +1,6 @@
 import type { Portfolio } from './model';
 import { dateValue, nonnegative } from './metrics';
+const nonempty = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 export function validatePortfolio(value: unknown): asserts value is Portfolio {
   if (!value || typeof value !== 'object') throw new Error('Invalid portfolio');
   const p = value as Portfolio;
@@ -7,13 +8,13 @@ export function validatePortfolio(value: unknown): asserts value is Portfolio {
   dateValue(p.reference); nonnegative(p.revision);
   const projects = new Set<string>(), workers = new Set<string>(), assigned = new Set<string>();
   for (const x of p.projects) {
-    if (!x.id || projects.has(x.id) || !x.skill) throw new Error('Invalid project ID or skill');
+    if (!nonempty(x.id) || projects.has(x.id) || !nonempty(x.skill)) throw new Error('Invalid project ID or skill');
     projects.add(x.id); dateValue(x.due);
     for (const n of [x.total,x.completed,x.budget,x.spent,x.targetDefect]) nonnegative(n);
     if (x.completed > x.total || x.targetDefect > 100) throw new Error('Invalid project values');
   }
   for (const w of p.workers) {
-    if (!w.id || workers.has(w.id) || !Array.isArray(w.skills) || w.skills.some(s => typeof s !== 'string') || typeof w.available !== 'boolean') throw new Error('Invalid worker');
+    if (!nonempty(w.id) || workers.has(w.id) || !Array.isArray(w.skills) || w.skills.some(s => !nonempty(s)) || typeof w.available !== 'boolean') throw new Error('Invalid worker');
     workers.add(w.id); nonnegative(w.rate); nonnegative(w.hourlyCost);
   }
   for (const a of p.allocations) {
@@ -29,7 +30,8 @@ export function validatePortfolio(value: unknown): asserts value is Portfolio {
   }
   const ids = new Set<string>();
   for (const d of p.history) {
-    if (!d.scenario?.id || ids.has(d.scenario.id) || !['approved','discarded'].includes(d.outcome) || !Number.isFinite(Date.parse(d.at)) || !Array.isArray(d.scenario.workerIds) || !projects.has(d.scenario.donor) || !projects.has(d.scenario.recipient)) throw new Error('Invalid decision history');
+    if (!nonempty(d.scenario?.id) || ids.has(d.scenario.id) || !['approved','discarded'].includes(d.outcome) || typeof d.at !== 'string' || !Number.isFinite(Date.parse(d.at)) || !Array.isArray(d.scenario.workerIds) || !projects.has(d.scenario.donor) || !projects.has(d.scenario.recipient)) throw new Error('Invalid decision history');
+    if (!Number.isInteger(d.scenario.revision) || d.scenario.revision < 0 || d.scenario.workerIds.some(id => !nonempty(id) || !workers.has(id)) || (d.rationale !== undefined && typeof d.rationale !== 'string')) throw new Error('Invalid decision fields');
     ids.add(d.scenario.id);
   }
 }
