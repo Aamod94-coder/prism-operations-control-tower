@@ -82,3 +82,20 @@
 
 ### OCT-004 final risk labeling check
 A subsequent test failed because risk labels and quality yield were absent. Added delivery, quality and workforce labels plus yield as 100 minus defect percentage. Final suite passed 21 tests in 7 files, with zero failures or skips. Typecheck and production build passed again. The build entry is minimal and does not yet integrate the engine into a UI.
+
+## OCT-005
+- Date: 2026-12-25, local environment date.
+- Stage: Build, Test and Review.
+- Model and effort: GPT-6 Luna, High, participant-reported.
+- Rationale: Complex interface state, accessibility and engine synchronization.
+- Objective: Integrate the responsive frontend with the deterministic engine.
+- Participant-reported: Commit 301efe3 was pushed to GitHub successfully.
+- Skills: Manually read and applied frontend-ui-engineering and test-driven-development from project resources. No native invocation tool or skill scripts used. Focused components, semantic controls, responsive breakpoints and visible focus followed the frontend guidance. A failing history-impact test preceded the state change and passed afterward.
+- Tools: PowerShell, Git, npm, TypeScript, Vite, Vitest and browser interaction plugin.
+- Design: Six navigation views, local storage adapter, native confirmation dialogs, synthetic-data labels, original prism SVG and restrained color system.
+- Browser: Opened local dashboard, reviewed Horizon to Orion preview, discarded, reopened, confirmed approval, verified dashboard delay changed from 2 to 0, inspected history, navigated to a fresh page and verified persisted outcomes, rejected empty import and reset to seed. Browser console warning/error log query returned no entries.
+- Responsive: Inspected viewport overrides at 390, 768, 1280 and 1440 pixels. Tablet view was cramped and navigation breakpoint moved to 900px. Reviewed corrected tablet view. Reset viewport override afterward.
+- Corrections: Added recorded impact snapshots after a failing test. Removed an empty comparison table, preserved hourly cost precision and invalidated previews on workspace replacement.
+- Verification: npm.cmd test passed 22 tests in 8 files. npm.cmd run typecheck and npm.cmd run build passed. Git whitespace checks passed.
+- Limitations: Browser checks covered the primary journey and empty import. Formal WCAG audit, multi-tab concurrency stress and exhaustive browser testing remain pending. LocalStorage writes are best effort across tabs.
+- Git: Frontend commit ad2758e; evidence update follows locally. No push or deployment.

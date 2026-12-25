@@ -1,19 +1,21 @@
-# PRISM
-AI Operations Control Tower
+# PRISM — Operations Control Tower
 
 Predict risks. Simulate decisions. Measure outcomes.
 
-PRISM is a local-first operations decision-support project using fictional data. The deterministic core engine is implemented. The interface currently contains only a build entry point.
+PRISM is a local-first operations decision workspace with fictional data and a deterministic workforce simulation engine.
 
-## Local commands
-Use Node.js 24.18.0 and the lockfile. After installing dependencies with npm ci on a connected machine:
+## Run locally
+Use Node.js 24.18.0. Install locked dependencies with npm ci, then run npm run dev. Open the local URL printed by Vite. On Windows PowerShell use npm.cmd instead of npm if needed.
 
-- npm run dev — start Vite locally
-- npm test — run the non-interactive test suite
-- npm run typecheck — check strict TypeScript
-- npm run build — type-check and build production assets
-- npm run preview — preview the production build
+## Demonstration
+Open Overview and select Review simulation. Inspect the Horizon to Orion transfer, discard it or confirm approval, then review the updated overview and Decision History. Reset restores the demonstration data after confirmation.
 
-On Windows PowerShell use npm.cmd if script execution is restricted.
+## Verification
+- npm test
+- npm run typecheck
+- npm run build
+- npm run preview
 
-See [architecture](docs/ARCHITECTURE.md), [decision engine](docs/DECISION_ENGINE.md), [test plan](docs/TEST_PLAN.md), [project state](docs/PROJECT_STATE.md) and [evidence](docs/evidence/EVIDENCE.md). Fictional import examples are in samples/.
+Data stays in browser local storage. CSV import accepts three files and validates before replacement. Forecasts assume constant rates and weekday working. Recommendations are deterministic and use bounded search. No language model is connected.
+
+See [architecture](docs/ARCHITECTURE.md), [decision engine](docs/DECISION_ENGINE.md), [traceability](docs/TRACEABILITY.md), [project state](docs/PROJECT_STATE.md) and [evidence](docs/evidence/EVIDENCE.md).
