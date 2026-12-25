@@ -24,4 +24,3 @@ it('reports capacity surplus separately from shortfall', () => {
 it('leaves healthy projects without intervention advice', () => {
  expect(risk.explainRisks(seed(),'Atlas')).toEqual([]);
 });
-

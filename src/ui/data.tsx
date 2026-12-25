@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import type { Portfolio } from '../domain/model';
 import { importPortfolio } from '../domain/csv';
-import { Badge, Panel, money, num } from './components';
+import { Badge, Panel, money, num, timestampLabel, plural } from './components';
 import { Confirm } from './confirm';
 import projectsUrl from '../../samples/projects.csv?url';
 import workersUrl from '../../samples/workers.csv?url';
 import allocationsUrl from '../../samples/allocations.csv?url';
 export function History({p}:{p:Portfolio}) {
  return <><div className="intro"><div className="eyebrow">DECISION RECORD</div><h1>Decision history</h1><p>Review decisions recorded in this local workspace.</p></div>
- <Panel title="Recorded decisions" subtitle={p.history.length+' events'}>
+ <Panel title="Recorded decisions" subtitle={plural(p.history.length,'event')}>
  {!p.history.length&&<div className="empty">No decisions recorded yet. Preview and approve or discard a scenario to create a record.</div>}
- {[...p.history].reverse().map(d=><details className="record" key={d.scenario.id}><summary><span><b>{d.scenario.donor} → {d.scenario.recipient}</b><small>{d.at} · {d.scenario.id}</small></span><Badge tone={d.outcome==='approved'?'good':'neutral'}>{d.outcome.toUpperCase()}</Badge></summary>
+ {[...p.history].reverse().map(d=><details className="record" key={d.scenario.id}><summary><span><b>{d.scenario.donor} → {d.scenario.recipient}</b><small>{timestampLabel(d.at)} · #{d.scenario.id.slice(0,8)}</small></span><span><Badge tone={d.outcome==='approved'?'good':'neutral'}>{d.outcome.toUpperCase()}</Badge> <span className="expand-label"><span className="when-closed">View details ▾</span><span className="when-open">Hide details ▴</span></span></span></summary>
  <div className="detail-grid"><div><small>Workers</small><b>{d.scenario.workerIds.join(', ')}</b></div><div><small>Forecast delay</small><b>{num(d.impact?.beforeDelay)} → {num(d.impact?.afterDelay)} d</b></div><div><small>Forecast expenditure</small><b>{money(d.impact?.beforeSpend)} → {money(d.impact?.afterSpend)}</b></div></div>
+ <p>Decision ID · {d.scenario.id}</p>
+ {(['recipient','donor'] as const).map(k=>d.impact?.[k]&&<p key={k}>{k==='recipient'?d.scenario.recipient:d.scenario.donor} · Forecast duration {num(d.impact[k]?.beforeDays)} → {num(d.impact[k]?.afterDays)} d · Delay {num(d.impact[k]?.beforeDelay)} → {num(d.impact[k]?.afterDelay)} d</p>)}
+ {d.rationale&&<p><b>Participant rationale</b> · {d.rationale}</p>}
  {d.outcome==='discarded'&&<p className="muted">Proposed impact only. Allocations were unchanged.</p>}</details>)}
  </Panel></>;
 }

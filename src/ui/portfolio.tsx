@@ -1,64 +1,80 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import type { Portfolio } from '../domain/model';
 import { portfolioMetrics } from '../domain/calculations';
 import { recommend } from '../domain/ranking';
-import { Badge, Icon, Panel, Stat, num, money } from './components';
+import { capacityBalance, explainRisks, portfolioPriorities, type RiskKind } from '../domain/riskIntelligence';
+import { Badge, Icon, Panel, Stat, num, money, plural, dateLabel } from './components';
 export type OpenSim=(recipient:string,donor?:string,workers?:string[])=>void;
+type Inspect=(id:string,section?:RiskKind)=>void;
 export function Risk({risks}:{risks:string[]}) {
- return risks.length ? <Badge tone={risks.includes('delivery')?'danger':'warn'}>{risks.includes('delivery')?'Delivery risk':risks.includes('quality')?'Quality risk':'Capacity gap'}</Badge> : <Badge tone="good">Healthy</Badge>;
+ return risks.length ? <Badge tone={risks.includes('delivery')?'danger':'warn'}>{risks.map(x=>x==='workforce'?'Capacity':x[0].toUpperCase()+x.slice(1)).join(' · ')}</Badge> : <Badge tone="good">Healthy</Badge>;
 }
-export function Overview({p,open,inspect}:{p:Portfolio;open:OpenSim;inspect:(id:string)=>void}) {
+export function Overview({p,open,inspect}:{p:Portfolio;open:OpenSim;inspect:Inspect}) {
  const m=useMemo(()=>portfolioMetrics(p),[p]);
- const ids=p.projects.map(x=>x.id).sort((a,b)=>(m.projects[b].delay??0)-(m.projects[a].delay??0) || m.projects[b].risks.length-m.projects[a].risks.length);
- const priority=ids.find(id=>m.projects[id].risks.length)??ids[0];
- const rec=useMemo(()=>priority?recommend(p,priority)[0]:null,[p,priority]);
- const completion=p.projects.reduce((s,x)=>s+x.total,0);
- const done=p.projects.reduce((s,x)=>s+x.completed,0);
+ const insights=useMemo(()=>portfolioPriorities(p),[p]);
+ const priority=insights[0];
+ const rec=useMemo(()=>priority && (priority.kind==='delivery'||priority.kind==='capacity')?recommend(p,priority.project)[0]:null,[p,priority]);
+ const transfer=rec?.donor?rec:null;
+ const atRisk=new Set(insights.map(r=>r.project)).size;
+ const total=p.projects.reduce((s,x)=>s+x.total,0), done=p.projects.reduce((s,x)=>s+x.completed,0);
+ const counts=(['delivery','quality','capacity','financial'] as const).map(k=>[k,new Set(insights.filter(r=>r.kind===k).map(r=>r.project)).size] as const).filter(([,n])=>n);
+ const recoverable=transfer && m.delay!==null && transfer.metrics.delay!==null?Math.max(0,m.delay-transfer.metrics.delay):null;
  return <>
  <div className="intro"><div className="eyebrow">PORTFOLIO INTELLIGENCE</div><h1>Executive overview</h1><p>Predict risks. Simulate decisions. Measure outcomes.</p></div>
  <div className="stats">
- <Stat label="Active projects" value={num(p.projects.filter(x=>m.projects[x.id].remaining>0).length)} detail="Across portfolio"/>
- <Stat label="Projects at risk" value={num(Object.values(m.projects).filter(x=>x.risks.length).length)} detail="Delivery, quality or capacity" tone="text-danger"/>
- <Stat label="Portfolio completion" value={num(completion?100*done/completion:100)+'%'} detail="Work units completed"/>
- <Stat label="Forecast delay" value={num(m.delay)+' d'} detail="Total working project-days" tone="text-warn"/>
+ <Stat label="Active projects" value={p.projects.filter(x=>m.projects[x.id].remaining>0).length} detail={plural(p.projects.length-atRisk,'healthy project')}/>
+ <Stat label="Projects at risk" value={atRisk} detail={counts.map(([k,n])=>n+' '+k).join(' · ')||'No current risks'} tone={atRisk?'text-danger':'text-good'}/>
+ <Stat label="Portfolio completion" value={num(total?100*done/total:100)+'%'} detail={num(done)+' / '+num(total)+' work units'}/>
+ <Stat label="Forecast delay" value={m.delay===null?'Unavailable':num(m.delay)+' d'} detail={recoverable===null?'Working project-days':num(recoverable)+' d recoverable in recommended scenario'} tone={m.delay===null?'text-warn':m.delay>0?'text-danger':'text-good'}/>
  </div>
- {priority && rec && <section className="priority">
- <div className="priority-icon"><Icon name="alert" size={22}/></div>
+ <section className="priority"><div className="priority-icon"><Icon name={priority?'alert':'check'} size={22}/></div>
  <div className="priority-copy"><div className="eyebrow">OPERATIONAL PRIORITY</div>
- <h2>{priority} {m.projects[priority].risks.includes('delivery')?'faces a delivery risk':m.projects[priority].risks.length?'needs attention':'portfolio status'}</h2>
- <p>{num(m.projects[priority].capacity)} units/day available · {num(m.projects[priority].required)} required · {num(m.projects[priority].delay)} forecast delay days.</p>
- <div className="priority-note">{rec.donor ? <>Recommended <b>{rec.donor} → {priority}</b> · {rec.workerIds.length} qualified worker(s). {rec.explanation.evidence}. Donor capacity decreases.</> : 'No transfer ranks above the current allocation.'}</div>
- </div><button className="primary" onClick={()=>open(priority,rec.donor??undefined,rec.workerIds)}>{rec.donor?'Review simulation':'Explore scenarios'} <Icon name="arrow" size={17}/></button>
- </section>}
+ <h2>{priority?.title??'Portfolio is healthy'}</h2>
+ <p>{priority?.evidence??'No material risks detected. No intervention is currently recommended.'}</p>
+ {priority&&insights.filter(r=>r.project===priority.project && r.kind!==priority.kind).map(r=><p key={r.kind}><b>{r.kind} risk</b> · {r.evidence}</p>)}
+ {priority&&<div className="priority-note">{transfer?<><b>{transfer.donor} → {priority.project}</b> · {plural(transfer.workerIds.length,'qualified worker')}. {transfer.explanation.evidence}. Donor capacity decreases.</>:<><b>Recommended action</b> · {priority.action}. {priority.benefit}. {priority.tradeoff}.</>}</div>}
+ </div>
+ {priority&&<button className="primary" onClick={()=>transfer?open(priority.project,transfer.donor!,transfer.workerIds):inspect(priority.project,priority.kind)}>{transfer?'Review recommended transfer':priority.kind==='quality'?'Review quality risk':priority.kind==='capacity'?'Inspect capacity shortage':priority.kind==='financial'?'Review financial exposure':'Inspect delivery risk'} <Icon name="arrow" size={16}/></button>}
+ </section>
  <div className="overview-grid">
  <Panel title="Portfolio health" subtitle="Current workload and projected delivery by project">
  <div className="table-wrap"><table><thead><tr><th>Project</th><th>Progress</th><th>Due</th><th>Delay</th><th>Status</th><th><span className="sr">Action</span></th></tr></thead>
  <tbody>{p.projects.map(x=>{const a=m.projects[x.id];return <tr key={x.id}><td><button className="link strong" onClick={()=>inspect(x.id)}>{x.id}</button></td>
- <td><div className="progress"><span style={{width:a.completion+'%'}}/></div><small>{num(a.completion)}%</small></td>
- <td>{x.due.slice(5)}</td><td>{num(a.delay)} d</td><td><Risk risks={a.risks}/></td>
- <td><button className="icon-button" aria-label={'Simulate '+x.id} onClick={()=>open(x.id)}><Icon name="arrow" size={16}/></button></td></tr>;})}</tbody></table></div>
- </Panel>
- <Panel title="Capacity allocation" subtitle="Productive units per working day">
- <div className="bars">{p.projects.map(x=>{const a=m.projects[x.id];const max=Math.max(1,...Object.values(m.projects).map(v=>v.capacity));return <div className="bar-row" key={x.id}><div><b>{x.id}</b><span>{num(a.capacity)} u/day</span></div><div className="bar-track"><span style={{width:100*a.capacity/max+'%'}}/></div></div>;})}</div>
- </Panel>
- </div>
- <div className="footstats"><span>Assigned workers <b>{p.allocations.length} / {p.workers.length}</b></span><span>Forecast expenditure <b>{money(m.spend)}</b></span><span>Quality observations <b>{p.quality.length}</b></span></div>
+ <td><div className="progress"><span style={{width:a.completion+'%'}}/></div><small>{num(a.completion)}%</small></td><td>{dateLabel(x.due)}</td><td>{num(a.delay)} d</td>
+ <td><Risk risks={insights.filter(r=>r.project===x.id).map(r=>r.kind)}/></td><td><button className="icon-button" aria-label={'Inspect '+x.id} onClick={()=>inspect(x.id)}><Icon name="arrow" size={16}/></button></td></tr>;})}</tbody></table></div></Panel>
+ <Panel title="Capacity balance" subtitle="Available vs required productive units/day">
+ <div className="bars">{p.projects.map(x=>{const a=capacityBalance(p,x.id),max=Math.max(1,...Object.values(m.projects).flatMap(v=>[v.capacity,v.required??0]));return <div className="bar-row" key={x.id}>
+ <div><b>{x.id}</b><span>{num(a.available)} / {num(a.required)}</span></div>
+ <div className="bar-track" aria-hidden="true"><span style={{width:100*a.available/max+'%'}}/></div>
+ <div className="bar-track required" aria-hidden="true"><span style={{width:100*(a.required??0)/max+'%'}}/></div>
+ <small>{a.surplus===null?'Requirement unavailable':a.shortfall?num(a.shortfall)+' units/day shortfall':num(a.surplus)+' units/day surplus'}</small>
+ </div>;})}</div><small>Indigo · available &nbsp; Slate · required</small></Panel>
+ </div><div className="footstats"><span>Assigned workers <b>{p.allocations.length} / {p.workers.length}</b></span><span>Forecast expenditure <b>{money(m.spend)}</b></span></div>
  </>;
 }
-export function Projects({p,selected,setSelected,open}:{p:Portfolio;selected:string|null;setSelected:(id:string|null)=>void;open:OpenSim}) {
+export function Projects({p,selected,setSelected,open,section}:{p:Portfolio;selected:string|null;setSelected:(id:string|null)=>void;open:OpenSim;section?:RiskKind}) {
  const [search,setSearch]=useState(''),[filter,setFilter]=useState('all'),[sort,setSort]=useState('name');
- const m=portfolioMetrics(p); const project=p.projects.find(x=>x.id===selected);
- const list=p.projects.filter(x=>x.id.toLowerCase().includes(search.toLowerCase()) && (filter==='all'||m.projects[x.id].risks.includes(filter))).sort((a,b)=>sort==='delay'?(m.projects[b.id].delay??Infinity)-(m.projects[a.id].delay??Infinity):a.id.localeCompare(b.id));
+ const ref=useRef<HTMLElement>(null);
+ const m=portfolioMetrics(p), project=p.projects.find(x=>x.id===selected);
+ useEffect(()=>{if(selected && section){ref.current?.scrollIntoView({block:'start'});ref.current?.focus({preventScroll:true});}},[selected,section]);
+ const list=p.projects.filter(x=>x.id.toLowerCase().includes(search.toLowerCase()) && (filter==='all'||explainRisks(p,x.id).some(r=>r.kind===filter))).sort((a,b)=>sort==='delay'?(m.projects[b.id].delay??Infinity)-(m.projects[a.id].delay??Infinity):a.id.localeCompare(b.id));
+ const a=project?m.projects[project.id]:null, balance=project?capacityBalance(p,project.id):null;
+ const group=(title:string,values:Record<string,string>,kind:RiskKind)=> <section ref={section===kind?ref:undefined} tabIndex={-1} className={'metric-group '+(section===kind?'highlight':'')}><h3>{title}</h3>{Object.entries(values).map(([k,v])=><div key={k}><span>{k}</span><b>{v}</b></div>)}</section>;
  return <><div className="intro"><div className="eyebrow">PROJECT INTELLIGENCE</div><h1>Projects</h1><p>Inspect workload, delivery and financial exposure.</p></div>
- {project && <Panel title={project.id+' · Project detail'} action={<button onClick={()=>setSelected(null)}>Close detail</button>}>
- <div className="detail-grid">{Object.entries({'Remaining units':num(m.projects[project.id].remaining),'Capacity / day':num(m.projects[project.id].capacity),'Required / day':num(m.projects[project.id].required),'Gap / day':num(m.projects[project.id].shortfall),'Forecast finish':m.projects[project.id].finish??'Unavailable','Defect rate':num(m.projects[project.id].defectRate)+'%','Quality variance':num(m.projects[project.id].qualityVariance)+' pp','Budget used':num(m.projects[project.id].budgetUtilization)+'%','Forecast spend':money(m.projects[project.id].forecastSpend),'Assigned workers':String(p.allocations.filter(a=>a.projectId===project.id).length),'Risk factors':m.projects[project.id].risks.join(', ')||'None'}).map(([k,v])=><div key={k}><small>{k}</small><b>{v}</b></div>)}</div>
- <div className="panel-actions"><button className="primary" onClick={()=>open(project.id)}>Explore simulation <Icon name="arrow" size={16}/></button></div>
- </Panel>}
+ {project&&a&&balance&&<Panel title={project.id+' · Project detail'} action={<button onClick={()=>setSelected(null)}>Close detail</button>}>
+ <div className="metric-groups">
+ {group('Delivery',{'Remaining units':num(a.remaining),'Deadline':dateLabel(project.due),'Forecast finish':dateLabel(a.finish),'Projected delay':num(a.delay)+' d'},'delivery')}
+ {group('Workforce',{'Assigned workers':String(p.allocations.filter(x=>x.projectId===project.id).length),'Available / day':num(a.capacity),'Required / day':num(a.required),'Surplus / day':num(balance?.surplus),'Shortfall / day':num(a.shortfall)},'capacity')}
+ {group('Quality',{'Actual defects':num(a.defectRate)+'%','Target defects':num(project.targetDefect)+'%','Variance':num(a.qualityVariance)+' pp','Quality yield':num(a.qualityYield)+'%'},'quality')}
+ {group('Financials',{'Approved budget':money(project.budget),'Actual expenditure':money(project.spent),'Forecast expenditure':money(a.forecastSpend),'Remaining budget':money(project.budget-project.spent),'Forecast over budget':money(a.forecastSpend===null?null:a.forecastSpend-project.budget)},'financial')}
+ </div>
+ {explainRisks(p,project.id).map(r=><div className="notice" key={r.kind}><b>{r.title}</b><p>{r.evidence}</p>{r.action}. {r.tradeoff}.</div>)}
+ <div className="panel-actions"><button className="primary" onClick={()=>open(project.id)}>Explore workforce scenarios <Icon name="arrow" size={16}/></button></div></Panel>}
  <Panel title="Project portfolio"><div className="toolbar"><label>Search projects<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Project name"/></label>
- <label>Risk filter<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All risks</option>{['delivery','quality','workforce'].map(v=><option key={v}>{v}</option>)}</select></label>
+ <label>Risk filter<select value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All risks</option>{['delivery','quality','capacity','financial'].map(v=><option key={v}>{v}</option>)}</select></label>
  <label>Sort<select value={sort} onChange={e=>setSort(e.target.value)}><option value="name">Name</option><option value="delay">Largest delay</option></select></label></div>
  <div className="table-wrap"><table><thead><tr><th>Project</th><th>Progress</th><th>Capacity</th><th>Defects</th><th>Due</th><th>Forecast</th><th>Status</th></tr></thead><tbody>
- {list.map(x=><tr key={x.id}><td><button className="link strong" onClick={()=>setSelected(x.id)}>{x.id}</button></td><td>{num(m.projects[x.id].completion)}%</td><td>{num(m.projects[x.id].capacity)}/day</td><td>{num(m.projects[x.id].defectRate)}%</td><td>{x.due}</td><td>{m.projects[x.id].finish??'Unavailable'}</td><td><Risk risks={m.projects[x.id].risks}/></td></tr>)}
+ {list.map(x=><tr key={x.id}><td><button className="link strong" onClick={()=>setSelected(x.id)}>{x.id}</button></td><td>{num(m.projects[x.id].completion)}%</td><td>{num(m.projects[x.id].capacity)}/day</td><td>{num(m.projects[x.id].defectRate)}%</td><td>{dateLabel(x.due)}</td><td>{dateLabel(m.projects[x.id].finish)}</td><td><Risk risks={explainRisks(p,x.id).map(r=>r.kind)}/></td></tr>)}
  </tbody></table></div>{!list.length&&<p className="empty">No matching projects.</p>}</Panel></>;
 }
 export function Workforce({p}:{p:Portfolio}) {

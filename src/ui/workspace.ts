@@ -26,12 +26,12 @@ export function useWorkspace() {
    const next=fn(current.current);
    save(window.localStorage,next);
    raw.current=window.localStorage.getItem(key);
-   current.current=next; setPortfolio(next); setMessage('Workspace saved locally.');
+   current.current=next; setPortfolio(next); setMessage('');
    return true;
   } catch(e) {setMessage(e instanceof Error?e.message:'Unable to save workspace.');return false;}
  }
  return {portfolio,message,setMessage,commit,
-  decide:(s:Scenario,outcome:'approved'|'discarded')=>commit(p=>resolve(p,s,outcome,new Date().toISOString())),
+  decide:(s:Scenario,outcome:'approved'|'discarded',rationale?:string)=>commit(p=>resolve(p,s,outcome,new Date().toISOString(),rationale)),
   reset:()=>commit(reset),
   replace:(p:Portfolio)=>commit(old=>({...p,revision:old.revision+1,history:[]}))};
 }
