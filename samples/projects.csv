@@ -1,0 +1,6 @@
+id,total,completed,due,skill,budget,spent,targetDefect
+Atlas,500,300,2026-12-25,review,50000,10000,3
+Orion,200,100,2026-12-25,build,50000,10000,3
+Phoenix,500,200,2026-12-25,quality,50000,10000,3
+Nova,400,200,2026-12-25,plan,50000,10000,3
+Horizon,100,40,2026-12-25,support,50000,10000,3

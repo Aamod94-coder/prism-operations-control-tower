@@ -1,0 +1,4 @@
+id,skills,rate,hourlyCost,available
+W001,support|build,8,12.5,true
+W002,support,8,12.5,true
+W003,build,8,13,true
