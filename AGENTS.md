@@ -17,3 +17,7 @@ Core engine and responsive React workspace implemented. Consult docs/PROJECT_STA
 ## Continuous integration
 
 Run `npm run verify` for the combined checks. CI uses Node.js 24 and npm ci on Linux. Failed checks prevent artifact upload. Verify hosted results before claiming CI success.
+
+## Pages deployment
+
+Production builds use the repository base path. Run `node scripts/verify-production.mjs` after building. Deploy only verified main builds through the github-pages environment. Record hosted deployment results when observed.

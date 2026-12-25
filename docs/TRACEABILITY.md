@@ -33,3 +33,7 @@ BUG-001 maps to validation.ts and persistedHistory.test.ts. BUG-002 maps to impo
 ## OCT-010
 
 CI verification maps to .github/workflows/ci.yml and the npm verify script. Local results are recorded in OCT-010. Hosted execution remains pending.
+
+## OCT-011
+
+Pages deployment maps to .github/workflows/ci.yml, vite.config.ts and scripts/verify-production.mjs. Local asset verification passed. Remote deployment remains pending.

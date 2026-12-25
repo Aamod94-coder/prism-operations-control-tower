@@ -7,6 +7,16 @@ PRISM is a local-first operations decision workspace with fictional data and a d
 ## Run locally
 Use Node.js 24.18.0. Install locked dependencies with npm ci, then run npm run dev. Open the local URL printed by Vite. On Windows PowerShell use npm.cmd instead of npm if needed.
 
+## GitHub Pages
+
+The intended production URL is https://aamod94-coder.github.io/prism-operations-control-tower/ . Deployment is pending a successful remote run. GitHub Pages provides static hosting for this local-first application without a server or database.
+
+Run `npm run verify` and `node scripts/verify-production.mjs` locally. Use `npm run preview` to inspect the production build at the repository base path printed by Vite. Development remains at the local root.
+
+The CI workflow packages the verified dist directory for Pages on main pushes and manual dispatch from main. Pull requests run verification only. Deployment requires a successful verification job and uses the github-pages environment. The deployment URL is exposed in the job output.
+
+To roll back, revert the faulty commit on main and run the workflow, or rerun a previously successful Pages deployment workflow for a known-good commit. Confirm the resulting deployment URL and assets after the run.
+
 ## Demonstration
 Open Overview and select Review simulation. Inspect the Horizon to Orion transfer, discard it or confirm approval, then review the updated overview and Decision History. Reset restores the demonstration data after confirmation.
 

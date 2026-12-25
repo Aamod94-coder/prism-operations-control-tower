@@ -143,3 +143,13 @@ Scope covered selected persistence, validation, simulation, ranking and UI files
 - Workflow uses checkout v6, setup-node v6 and upload-artifact v7 on Ubuntu with Node 24. Official action repositories were consulted. Read-only contents permission, no persisted checkout credentials, no secrets. Main pushes, PRs to main and manual dispatch trigger verification. Obsolete runs cancel.
 - Local Windows Node 24.18.0: npm.cmd run verify passed typecheck, 43 tests and build. Checked nonempty HTML and presence of JS and CSS. Git whitespace check passed.
 - Clean npm ci and Linux execution remain unverified. No local node_modules deletion. Hosted artifact upload and workflow success await a remote run.
+
+## OCT-011 — Pages configuration
+
+- Model selection: GPT-6 Luna, High, participant-reported. Deployment permissions, asset paths and release integrity motivated the choice.
+- Participant supplied successful CI run https://github.com/Aamod94-coder/prism-operations-control-tower/actions/runs/51766356295 for 0a46e80, 22 seconds, artifact prism-production at 84.5 KB. Run details were not independently verified.
+- Architecture: one verified build, Pages artifact from dist, gated deployment on main pushes or manual dispatch. PRs verify without deployment. Deployment job uses pages write and id-token write with contents read. GitHub Pages was selected for static hosting.
+- Vite production base is /prism-operations-control-tower/. Navigation uses component state, so refresh loads the root document. CSV imports use Vite asset URLs.
+- Local npm run verify passed 43 tests, typecheck and build. Production asset checker passed HTML, JS, CSS and three CSV references. JavaScript scan found no localhost URLs or matching credential patterns. This scan cannot establish absence of all secrets.
+- YAML parsed and deployment dependency and permissions checked locally. Production preview started on port 4188, but browser and shell HTTP connections timed out. Dashboard rendering in production preview remains unverified. Preview process stopped.
+- Official Pages action repositories consulted for action selection. No remote deployment or push performed. Verify hosted workflow, environment, live assets and downloads after authorized publishing.
