@@ -14,7 +14,11 @@ export function projectMetrics(p: Portfolio, id: string) {
   const f = forecast(remaining,capacity,p.reference,project.due);
   const q = p.quality.find(x => x.projectId === id);
   const defectRate = q && q.inspected > 0 ? 100*q.defective/q.inspected : null;
-  return {...f, capacity, remaining, required, shortfall:required === null ? null : Math.max(0,required-capacity),
+  const risks: string[] = [];
+  if (remaining > 0 && (f.delay === null || f.delay > 0 || p.reference > project.due)) risks.push('delivery');
+  if (defectRate !== null && defectRate > project.targetDefect) risks.push('quality');
+  if (required !== null && required > capacity) risks.push('workforce');
+  return {...f, risks, qualityYield:defectRate === null ? null : 100-defectRate, capacity, remaining, required, shortfall:required === null ? null : Math.max(0,required-capacity),
     completion:project.total ? 100*project.completed/project.total : 100,
     defectRate, qualityVariance:defectRate === null ? null : defectRate-project.targetDefect,
     budgetUtilization:project.budget ? 100*project.spent/project.budget : null,
@@ -29,4 +33,3 @@ export function portfolioMetrics(p: Portfolio) {
     risks:values.filter(x => x.delay !== null && x.delay > 0).length,
     spend:values.some(x => x.forecastSpend === null) ? null : values.reduce((s,x) => s+(x.forecastSpend ?? 0),0)};
 }
-

@@ -32,3 +32,6 @@ Baseline Orion capacity 16, duration ceil(100/16)=7, finish Tuesday 2026-12-29, 
 Move one eligible worker from Horizon to Orion. Orion capacity 24, duration 5, finish Friday 2026-12-25, delay 0. Horizon capacity 16, duration 4, finish Thursday 2026-12-24, delay 0. Both require 20 and 12 units/day respectively. Total delay falls from 2 to 0 project-days. Five workers remain allocated. Estimated expenditure changes from 2×100×7 + 3×100×3 = 2300 to 3×100×5 + 2×100×4 = 2300. Horizon finishes one weekday later. These estimates assume workers remain assigned through each project's forecast duration.
 
 Quality targets are stored as project percentages in [0,100]. Define portfolio expenditure as the sum of project forecasts only when all are known. If an unfinished project is unforecastable, rank it explicitly before numeric delay comparisons. Limit supported date range and numeric magnitudes during validation to prevent overflow.
+
+## Implementation clarification
+Worker costs are hourly. Each forecast working day bills a full eight hours, including partial final days. Historical spend is included once per project; forecast labor is incremental. Quality observations are historical and transfers do not predict defect changes. The example assumes 12.5 per hour, or 100 per full day.

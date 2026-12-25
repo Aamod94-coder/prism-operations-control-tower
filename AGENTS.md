@@ -3,7 +3,7 @@
 PRISM is a synthetic-data operations decision-support application. Its goal is explainable cross-project workforce simulation.
 
 ## Current state
-Repository foundation and planning only. Consult docs/PROJECT_STATE.md and docs/evidence/EVIDENCE.md before work. No application or tests exist yet.
+Core engine and minimal React entry point implemented. Consult docs/PROJECT_STATE.md and docs/evidence/EVIDENCE.md before work. Run npm.cmd test, npm.cmd run typecheck and npm.cmd run build on Windows.
 
 ## Engineering rules
 - Keep deterministic business calculations independent of presentation. Test calculation logic first and add a failing regression test before fixing bugs.

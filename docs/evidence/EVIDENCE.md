@@ -62,3 +62,23 @@
 - Limitations: No dependency installation, remote verification, push or deployment.
 - Related files: ARCHITECTURE.md, DECISION_ENGINE.md, TEST_PLAN.md, TRACEABILITY.md, RISKS.md, PROJECT_STATE.md.
 - Git reference: Design commit recorded in local Git log.
+# OCT-004 verification
+
+- Date: 2026-12-25, local environment date.
+- Stage: Build and Test.
+- Model and effort: GPT-6 Luna, High, participant-reported.
+- Rationale: Mathematical correctness, state integrity and cross-project simulation.
+- Objective: Implement and verify core logic with test-first cycles.
+- Skill utilization: Manually applied .agents/skills/test-driven-development/SKILL.md. No native skill invocation tool was used. Its failing-test-first, minimal implementation, regression and outcome-focused testing instructions guided the cycles. No skill scripts executed.
+- Environment: Node v24.18.0. Installed top-level package versions matched package-lock.json and the requested versions using npm ls and direct package metadata comparison. Zero vulnerabilities reported by participant for host installation; no audit run here.
+- RED and GREEN: npm.cmd test initially returned 2 forecast failures because forecast was absent. Implementing it produced 2 passes. The transfer test failed with seed not implemented, then passed after seed and simulation were added. Workflow tests initially failed for missing state, ranking and CSV functions, then passed after implementation.
+- Regression: Three decision tests failed for missing donor qualification, unstructured explanation and floating-point rounding (8 instead of 7 days). Corrected the fixture qualification, explanation and near-integer rounding. All passed. A corrupt-allocation simulation test then failed because no exception was raised; validation before simulation corrected it.
+- Additional correction: Typecheck initially reported possibly undefined workers in calculations.ts. Unknown worker references now throw.
+- Final verification: npm.cmd test passed 20 tests in 6 files, 0 failed or skipped. npm.cmd run typecheck passed. npm.cmd run build passed with Vite production output. Sample CSV import, seed invariants and the worked transfer are covered.
+- Billing: Eight hours per full forecast working day, including partial final days. Historical expenditure is added once. Example labor totals 2300 before and after.
+- Decisions: Pure deterministic engine; bounded rate-ordered worker search; versioned storage adapter; explicit approval and revision checks. No generative AI claims.
+- Commits: 89c7cfd configuration, b9ce8eb core engine. Evidence update committed separately.
+- Limitations: Full UI, browser verification, real localStorage integration, multi-tab coordination and release packaging remain pending. Recommendations use a bounded heuristic. No push or deployment.
+
+### OCT-004 final risk labeling check
+A subsequent test failed because risk labels and quality yield were absent. Added delivery, quality and workforce labels plus yield as 100 minus defect percentage. Final suite passed 21 tests in 7 files, with zero failures or skips. Typecheck and production build passed again. The build entry is minimal and does not yet integrate the engine into a UI.

@@ -1,6 +1,6 @@
 # Planned test coverage
 
-No application tests have been implemented or executed in this session.
+Core tests are implemented in src/domain/*.test.ts. Browser checks remain pending. See evidence for executed results.
 
 | Case | Expected result |
 |---|---|
