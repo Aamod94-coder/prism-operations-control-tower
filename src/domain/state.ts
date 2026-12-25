@@ -7,12 +7,14 @@ export function preview(p: Portfolio, donor: string, recipient: string, workerId
   if (!id) throw new Error('Decision ID required');
   return {id,revision:p.revision,donor,recipient,workerIds:[...workerIds]};
 }
-export function resolve(p: Portfolio, s: Scenario, outcome: 'approved'|'discarded', at: string): Portfolio {
+export function resolve(p: Portfolio, s: Scenario, outcome: 'approved'|'discarded', at: string, rationale?:string): Portfolio {
   if (s.revision !== p.revision || p.history.some(d => d.scenario.id === s.id)) throw new Error('Stale or duplicate decision');
   if (!s.id || !['approved','discarded'].includes(outcome) || !Number.isFinite(Date.parse(at))) throw new Error('Invalid decision');
+  if (rationale !== undefined && (typeof rationale !== 'string' || rationale.length > 500)) throw new Error('Rationale must be at most 500 characters');
   const result = simulate(p,s.donor,s.recipient,s.workerIds);
+  const impactFor = (id:string) => ({beforeDays:result.before[id].days,afterDays:result.after[id].days,beforeDelay:result.before[id].delay,afterDelay:result.after[id].delay,beforeCapacity:result.before[id].capacity,afterCapacity:result.after[id].capacity});
   return {...(outcome === 'approved' ? result.proposed : p), revision:p.revision+1,
-    history:[...p.history,{scenario:{...s,workerIds:[...s.workerIds]},outcome,at,impact:{beforeDelay:result.portfolioBefore.delay,afterDelay:result.portfolioAfter.delay,beforeSpend:result.portfolioBefore.spend,afterSpend:result.portfolioAfter.spend}}]};
+    history:[...p.history,{scenario:{...s,workerIds:[...s.workerIds]},outcome,at,...(rationale?.trim()?{rationale:rationale.trim()}:{}),impact:{recipient:impactFor(s.recipient),donor:impactFor(s.donor),beforeDelay:result.portfolioBefore.delay,afterDelay:result.portfolioAfter.delay,beforeSpend:result.portfolioBefore.spend,afterSpend:result.portfolioAfter.spend}}]};
 }
 export function reset(p: Portfolio): Portfolio { return {...seed(p.reference),revision:p.revision+1}; }
 export interface StorageAdapter { getItem(key: string): string | null; setItem(key: string, value: string): void }
