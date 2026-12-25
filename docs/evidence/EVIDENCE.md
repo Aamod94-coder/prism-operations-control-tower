@@ -116,3 +116,20 @@ A subsequent test failed because risk labels and quality yield were absent. Adde
 - Verification: npm.cmd test 31 passed, 0 failed, 0 skipped. npm.cmd run typecheck and npm.cmd run build passed. Git whitespace checked. The final build includes minor history label and configuration summary refinements after browser inspection.
 - Limitations: No formal accessibility audit or multi-tab stress test. Financial forecasts include modeled labor only. Quality causes remain unknown. No screenshot deliverables, external deployment or push.
 - Commits: f4999b2 risk intelligence and records, a94a8a9 interface refinements. Evidence update committed separately.
+
+## OCT-007 — Independent review
+
+Scope covered selected persistence, validation, simulation, ranking and UI files. The working tree was clean. Tests, typecheck and build passed.
+- BUG-001 [P1] Invalid persisted history can crash the UI. Validation accepted truthy numeric IDs while History called slice on the ID.
+- BUG-002 [P2] CSV selection can retain stale data. Previous contents remained during reads and after oversized or failed replacements.
+
+## OCT-008 — Remediation
+
+- Model selection: GPT-6 Luna, High, participant-reported. Data integrity and asynchronous selection risks motivated the choice.
+- Skills: Installed test-driven-development skill read and applied with focused RED/GREEN checks.
+- BUG-001 RED: persistedHistory suite 4 failed, 3 passed. Whitespace, numeric, object and array IDs did not throw. GREEN: 7 passed. Validation checks nonempty strings and nearby history fields. Loading invalid data returns the existing in-memory recovery state without writing storage.
+- BUG-002 RED: importSelection suite could not load because the new controller module did not exist. This establishes missing implementation, not a behavioral failure of the original UI. GREEN: focused suite 4 passed before an additional CSV integration test was added. Selection invalidates contents immediately, tracks read generations, clears previews and confirmation, and disables validation until all reads succeed.
+- Fast Refresh: mixed utility and component exports could trigger incompatible export warnings during development. Formatting utilities moved to a separate module. HMR warning elimination was not independently observed.
+- Final checks: 43 passed, 0 failed, 0 skipped. Typecheck, production build and Git whitespace checks passed.
+- Browser: isolated dev server started on port 5188. In-app browser timed out on both loopback and localhost. Browser workflows and console could not be verified. No participant storage was modified.
+- Limitations: Browser verification remains pending. No push or deployment.

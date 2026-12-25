@@ -25,3 +25,7 @@ P0 interfaces are integrated. R14–R16 remain pending.
 P1 R14–R16 remain pending. Browser review covers the primary journey and responsive overview. Formal accessibility compliance remains unverified.
 
 R01, R03–R06 and R09 also use src/domain/riskIntelligence.ts, src/domain/comparison.ts and src/domain/state.ts. Regression tests are in riskIntelligence.test.ts, riskCombination.test.ts and refinement.test.ts.
+
+## OCT-008
+
+BUG-001 maps to validation.ts and persistedHistory.test.ts. BUG-002 maps to importSelection.ts, importSelection.test.ts and data.tsx. Evidence records browser limitations.

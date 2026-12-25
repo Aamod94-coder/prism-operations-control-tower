@@ -31,3 +31,7 @@ Inputs remain unchanged during calculation. Allocations reference known workers 
 
 ## OCT-006 regression coverage
 Risk-specific explanations cover delivery, quality, capacity and known financial exposure, including concurrent risks. Tests cover surplus, unknown and zero-baseline comparisons, optional rationale limits and historical project impact. Browser checks cover preview focus, harmful transfers, approval, persistence, history, invalid import and reset.
+
+## OCT-008
+
+Persisted history tests cover malformed IDs and valid round trips. Import selection tests cover oversized and failed reads, out-of-order completion, replacement and invalid/valid CSV. Browser checks remain pending after connection timeouts.

@@ -26,3 +26,7 @@ P0 acceptance criteria verified, reproducible local startup and tests documented
 
 ## OCT-006
 Participant UAT informed risk-specific guidance, preview focus, decision rationale, history and dashboard refinements. Isolated browser acceptance checks passed. See evidence for scope.
+
+## OCT-008
+
+Selected-file independent review findings remediated and automated checks passed. Isolated browser verification remains pending due to connection timeouts. Release packaging and submission remain pending.
